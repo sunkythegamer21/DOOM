@@ -649,7 +649,12 @@ void M_SaveSelect(int choice)
     saveSlot = choice;
     strcpy(saveOldString,savegamestrings[choice]);
     if (!strcmp(savegamestrings[choice],EMPTYSTRING))
+#ifdef DOOM_TOUCH
+	// no keyboard on a phone: offer a name so OK is enough
+	sprintf(savegamestrings[choice],"PARTIDA %d",choice+1);
+#else
 	savegamestrings[choice][0] = 0;
+#endif
     saveCharIndex = strlen(savegamestrings[choice]);
 }
 

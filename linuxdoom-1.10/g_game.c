@@ -71,7 +71,8 @@ rcsid[] = "$Id: g_game.c,v 1.8 1997/02/03 22:45:09 b1 Exp $";
 #include "g_game.h"
 
 
-#define SAVEGAMESIZE	0x2c000
+#define SAVEGAMESIZE	0x200000
+static byte	savestorage[SAVEGAMESIZE] __attribute__((aligned(16)));
 #define SAVESTRINGSIZE	24
 
 
@@ -234,6 +235,10 @@ int G_CmdChecksum (ticcmd_t* cmd)
 // or reads it from the demo buffer. 
 // If recording a demo, write it out 
 // 
+#ifdef DOOM_TOUCH
+extern volatile float port_forward, port_side;
+#endif
+
 void G_BuildTiccmd (ticcmd_t* cmd) 
 { 
     int		i; 
@@ -402,6 +407,12 @@ void G_BuildTiccmd (ticcmd_t* cmd)
 	} 
     } 
  
+#ifdef DOOM_TOUCH
+    // analog stick: full deflection runs
+    forward += (int)(port_forward * forwardmove[1]);
+    side += (int)(port_side * sidemove[1]);
+#endif
+
     forward += mousey; 
     if (strafe) 
 	side += mousex*2; 
@@ -1281,7 +1292,7 @@ void G_DoSaveGame (void)
 	sprintf (name,SAVEGAMENAME"%d.dsg",savegameslot); 
     description = savedescription; 
 	 
-    save_p = savebuffer = screens[1]+0x4000; 
+    save_p = savebuffer = savestorage; 
 	 
     memcpy (save_p, description, SAVESTRINGSIZE); 
     save_p += SAVESTRINGSIZE; 
@@ -1586,7 +1597,8 @@ void G_DoPlayDemo (void)
 	 
     gameaction = ga_nothing; 
     demobuffer = demo_p = W_CacheLumpName (defdemoname, PU_STATIC); 
-    if ( *demo_p++ != VERSION)
+    i = *demo_p++;
+    if ( i != VERSION && i != 109)
     {
       fprintf( stderr, "Demo is from a different game version!\n");
       gameaction = ga_nothing;
