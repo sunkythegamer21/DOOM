@@ -23,7 +23,11 @@
 #ifndef __M_BBOX__
 #define __M_BBOX__
 
+#ifdef DOOM_TOUCH
+#include "doomtype.h"	// Android has no values.h
+#else
 #include <values.h>
+#endif
 
 #include "m_fixed.h"
 
